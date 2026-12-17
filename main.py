@@ -271,12 +271,15 @@ disc(140, 634, 10, CREAM, clip=INNER)
 # Crescent moon upper left, ringed planet upper right.
 prev = None
 for i in range(33):
-    t = 2.2 + i / 32 * 3.4
-    x = 302 + 58 * math.cos(t)
-    y = 272 + 58 * math.sin(t)
+    t = 1.9 + i / 32 * 3.6
+    x = 268 + 46 * math.cos(t)
+    y = 306 + 46 * math.sin(t)
     if prev:
-        thick_line(prev[0], prev[1], x, y, 30, GOLD, clip=INNER)
+        thick_line(prev[0], prev[1], x, y, 24, GOLD, clip=INNER)
     prev = (x, y)
+# Three gold service stars under the arc lettering, left and right.
+for sx in (196, 828):
+    star(sx, 512, 15, GOLD)
 disc(728, 262, 34, TEAL, clip=INNER)
 for t in range(-50, 51):
     x = 728 + t * 1.5
@@ -390,6 +393,16 @@ for sx in (652, 672):
         if prev:
             thick_line(prev[0], prev[1], x, y, 5, CREAM)
         prev = (x, y)
+
+# Wall clock stuck at 03:00, the heart of the shift.
+disc(216, 592, 52, CREAM)
+disc(216, 592, 43, INK)
+for i in range(12):
+    a = i * math.tau / 12
+    disc(216 + 35 * math.cos(a), 592 + 35 * math.sin(a), 3, GOLD)
+thick_line(216, 592, 216, 562, 8, CREAM)
+thick_line(216, 592, 242, 592, 8, RED)
+disc(216, 592, 7, GOLD)
 
 # Chest gauge and rank stripes.
 disc(512, 812, 34, CREAM, clip=INNER)

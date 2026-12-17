@@ -169,6 +169,31 @@ def text(s, cx, y, scale, c, tracking=2):
     return w
 
 
+def arc_text(s, cx, cy, radius, scale, c, center_angle, flip=False):
+    # Block glyphs set along a circular arc, patch-style. Each glyph
+    # pixel is a fat disc so neighbouring pixels merge into bold strokes.
+    step = (5 + 2.2) * scale / radius
+    start = center_angle - step * (len(s) - 1) / 2
+    for i, ch in enumerate(s):
+        a = start + i * step * (-1 if flip else 1)
+        if flip:
+            a = center_angle + step * (len(s) - 1) / 2 - i * step
+        rows = FONT[ch].split()
+        for ry, row in enumerate(rows):
+            for rx, bit in enumerate(row):
+                if bit != "1":
+                    continue
+                # Local glyph coords: u along arc, v radial (out is up).
+                u = (rx - 2) * scale
+                v = (3 - ry) * scale
+                if flip:
+                    u, v = -u, -v
+                ang = a + u / radius
+                rr = radius + v
+                disc(cx + rr * math.cos(ang), cy + rr * math.sin(ang),
+                     scale * 0.72, c)
+
+
 def star(cx, cy, r, c):
     poly([(cx, cy - r), (cx + r * 0.22, cy - r * 0.22), (cx + r, cy),
           (cx + r * 0.22, cy + r * 0.22), (cx, cy + r),
@@ -206,6 +231,18 @@ bands = [GOLD, ORANGE, ORANGE, RED, RED, (178, 44, 66)]
 for i, c in enumerate(bands):
     y0 = 300 + i * 62
     rect(CX - 330, y0, CX + 330, y0 + 44, c, clip=(CX, 560, 318))
+
+# Orbit swoosh sweeping behind the operator, clipped to the field.
+prev = None
+for i in range(81):
+    t = i / 80 * math.tau
+    x = CX + 392 * math.cos(t)
+    y = 560 + 150 * math.sin(t) - 60 * math.cos(t)
+    if prev:
+        thick_line(prev[0], prev[1], x, y, 7, TEAL, clip=INNER)
+    prev = (x, y)
+disc(884, 486, 13, GOLD, clip=INNER)
+disc(140, 634, 10, CREAM, clip=INNER)
 
 # Crescent moon upper left, ringed planet upper right.
 disc(300, 268, 62, GOLD, clip=INNER)
@@ -249,6 +286,20 @@ for i in range(5):
     rect(x, 626, x + 10, 664, CREAM)
 disc(424, 646, 8, GOLD)
 disc(600, 646, 8, GOLD)
+# Headset: band over the crown, mic boom to the grille. The operator
+# is on comms all night; this is the detail that sells the job.
+prev = None
+for i in range(41):
+    t = math.pi + i / 40 * math.pi
+    x = 512 + 168 * math.cos(t)
+    y = 556 + 178 * math.sin(t)
+    if prev:
+        thick_line(prev[0], prev[1], x, y, 20, ORANGE)
+    prev = (x, y)
+thick_line(652, 580, 612, 652, 13, ORANGE)
+disc(604, 660, 17, RED)
+disc(604, 660, 8, CREAM)
+
 # Chest gauge and rank stripes.
 disc(512, 812, 34, CREAM, clip=INNER)
 disc(512, 812, 26, INK, clip=INNER)
@@ -257,13 +308,14 @@ for i, c in enumerate((GOLD, ORANGE, RED)):
     rect(428, 786 + i * 26, 472, 800 + i * 26, c, clip=INNER)
     rect(552, 786 + i * 26, 596, 800 + i * 26, c, clip=INNER)
 
-# Lettering: small caps over the sun, ribbon across the base.
-text("AUTONOMOUS", CX, 148, 5, CREAM, tracking=3)
+# Lettering: mission name arced inside the ring, motto along the
+# lower arc, ribbon across the base.
+arc_text("NIGHT SHIFT OPERATOR", CX, CY, 378, 6.4, CREAM, -math.pi / 2)
 poly([(212, 838), (812, 838), (772, 962), (252, 962)], RED)
 poly([(212, 838), (252, 962), (300, 962), (272, 838)], (178, 44, 66))
 poly([(812, 838), (772, 962), (724, 962), (752, 838)], (178, 44, 66))
-text("NIGHT SHIFT", CX, 852, 7, CREAM, tracking=2)
-text("OPERATOR", CX, 916, 5, GOLD, tracking=6)
+text("WE KEEP WATCH", CX, 852, 7, CREAM, tracking=2)
+text("EST 03:00", CX, 916, 5, GOLD, tracking=6)
 
 
 def write_png(path):

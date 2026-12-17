@@ -238,6 +238,18 @@ for gy in range(130, 330, 26):
         if 330 < d < 420:
             disc(gx, gy, 3, (86, 100, 160), clip=INNER)
 
+# Retro poster rays fanning from behind the head, low contrast so
+# the emblem and lettering stay on top.
+for i in range(24):
+    if i % 2:
+        continue
+    a0 = i * math.tau / 24
+    a1 = a0 + math.tau / 24
+    poly([(512, 560),
+          (512 + 460 * math.cos(a0), 560 + 460 * math.sin(a0)),
+          (512 + 460 * math.cos(a1), 560 + 460 * math.sin(a1))],
+         (40, 50, 102), clip=INNER)
+
 # Striped retro sun behind the operator, clipped to the field.
 bands = [GOLD, ORANGE, ORANGE, RED, RED, (178, 44, 66)]
 for i, c in enumerate(bands):
@@ -257,8 +269,14 @@ disc(884, 486, 13, GOLD, clip=INNER)
 disc(140, 634, 10, CREAM, clip=INNER)
 
 # Crescent moon upper left, ringed planet upper right.
-disc(300, 268, 62, GOLD, clip=INNER)
-disc(330, 248, 54, SKY, clip=INNER)
+prev = None
+for i in range(33):
+    t = 2.2 + i / 32 * 3.4
+    x = 302 + 58 * math.cos(t)
+    y = 272 + 58 * math.sin(t)
+    if prev:
+        thick_line(prev[0], prev[1], x, y, 30, GOLD, clip=INNER)
+    prev = (x, y)
 disc(728, 262, 34, TEAL, clip=INNER)
 for t in range(-50, 51):
     x = 728 + t * 1.5
@@ -304,12 +322,14 @@ disc(652, 556, 16, INK)
 # Face: lit screen panel, brow bar, glowing eyes, grille, bolts.
 rrect(416, 462, 608, 688, 44, (18, 44, 66))
 rect(430, 496, 594, 512, TEAL)
-disc(466, 562, 30, CREAM)
-disc(558, 562, 30, CREAM)
-disc(466, 562, 17, TEAL)
-disc(558, 562, 17, TEAL)
-disc(466, 562, 7, INK)
-disc(558, 562, 7, INK)
+disc(462, 560, 35, CREAM)
+disc(562, 560, 35, CREAM)
+disc(462, 560, 20, TEAL)
+disc(562, 560, 20, TEAL)
+disc(462, 560, 8, INK)
+disc(562, 560, 8, INK)
+disc(455, 552, 5, CREAM)
+disc(555, 552, 5, CREAM)
 for i in range(5):
     x = 466 + i * 23
     rect(x, 626, x + 10, 664, CREAM)
@@ -388,6 +408,9 @@ text("OP-03", 445, 761, 2.2, INK, tracking=1)
 poly([(212, 838), (812, 838), (772, 962), (252, 962)], RED)
 poly([(212, 838), (252, 962), (300, 962), (272, 838)], (178, 44, 66))
 poly([(812, 838), (772, 962), (724, 962), (752, 838)], (178, 44, 66))
+# Ribbon stitching and a shooting star over the field.
+for x in range(292, 740, 26):
+    disc(x, 848, 3, GOLD)
 text("WE KEEP WATCH", CX, 856, 6, CREAM, tracking=1)
 text("EST 03:00", CX, 916, 5, GOLD, tracking=6)
 

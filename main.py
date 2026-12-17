@@ -300,6 +300,48 @@ thick_line(652, 580, 612, 652, 13, ORANGE)
 disc(604, 660, 17, RED)
 disc(604, 660, 8, CREAM)
 
+# Signal waves radiating from the antenna ball.
+for r in (44, 70, 96):
+    prev = None
+    for i in range(25):
+        t = 2.35 + i / 24 * 1.58
+        x = 512 + r * math.cos(t)
+        y = 302 + r * math.sin(t)
+        if prev:
+            thick_line(prev[0], prev[1], x, y, 6, TEAL, clip=INNER)
+        prev = (x, y)
+    prev = None
+    for i in range(25):
+        t = -0.79 + i / 24 * 1.58
+        x = 512 + r * math.cos(t)
+        y = 302 + r * math.sin(t)
+        if prev:
+            thick_line(prev[0], prev[1], x, y, 6, TEAL, clip=INNER)
+        prev = (x, y)
+
+# Twin console monitors flanking the shoulders, charts glowing.
+for mx, flip in ((196, 1), (716, -1)):
+    rrect(mx, 668, mx + 112, 752, 12, CREAM, )
+    rrect(mx + 9, 677, mx + 103, 743, 8, INK)
+    pts = [(mx + 18, 728), (mx + 40, 706), (mx + 58, 718),
+           (mx + 78, 692), (mx + 94, 700)]
+    for a, b in zip(pts, pts[1:]):
+        thick_line(a[0], a[1], b[0], b[1], 6, TEAL)
+    rect(mx + 46, 752, mx + 66, 776, CREAM)
+    rect(mx + 28, 776, mx + 84, 786, CREAM)
+
+# Coffee mug on the console: night-shift fuel, steam curling.
+rrect(636, 776, 690, 826, 10, GOLD)
+ring(698, 801, 13, 22, GOLD)
+for sx in (652, 672):
+    prev = None
+    for i in range(17):
+        y = 762 - i * 3.4
+        x = sx + 7 * math.sin(i / 16 * math.tau)
+        if prev:
+            thick_line(prev[0], prev[1], x, y, 5, CREAM)
+        prev = (x, y)
+
 # Chest gauge and rank stripes.
 disc(512, 812, 34, CREAM, clip=INNER)
 disc(512, 812, 26, INK, clip=INNER)
@@ -314,7 +356,7 @@ arc_text("NIGHT SHIFT OPERATOR", CX, CY, 378, 6.4, CREAM, -math.pi / 2)
 poly([(212, 838), (812, 838), (772, 962), (252, 962)], RED)
 poly([(212, 838), (252, 962), (300, 962), (272, 838)], (178, 44, 66))
 poly([(812, 838), (772, 962), (724, 962), (752, 838)], (178, 44, 66))
-text("WE KEEP WATCH", CX, 852, 7, CREAM, tracking=2)
+text("WE KEEP WATCH", CX, 856, 6, CREAM, tracking=1)
 text("EST 03:00", CX, 916, 5, GOLD, tracking=6)
 
 

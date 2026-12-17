@@ -226,6 +226,18 @@ for i in range(72):
     y = CY + 451 * math.sin(a)
     disc(x, y, 4, INK)
 
+# Banded night sky inside the field, screen-print style: deep at the
+# crown, warming toward the horizon where the sun sits.
+for i, c in enumerate([(19, 26, 62), (23, 32, 74), (27, 36, 79),
+                       (34, 42, 88), (43, 46, 94), (54, 48, 96)]):
+    rect(84, 84 + i * 74, 940, 84 + (i + 1) * 74, c, clip=INNER)
+# Halftone dot fade in the upper corners.
+for gy in range(130, 330, 26):
+    for gx in range(130, 894, 26):
+        d = math.hypot(gx - CX, gy - CY)
+        if 330 < d < 420:
+            disc(gx, gy, 3, (86, 100, 160), clip=INNER)
+
 # Striped retro sun behind the operator, clipped to the field.
 bands = [GOLD, ORANGE, ORANGE, RED, RED, (178, 44, 66)]
 for i, c in enumerate(bands):
@@ -257,6 +269,22 @@ star(792, 430, 16, GOLD)
 star(700, 180, 13, CREAM)
 star(330, 168, 12, TEAL)
 
+# City skyline silhouette along the base, windows lit for the shift,
+# behind the operator so the emblem stays the focal point.
+seed = 424242
+bx = 108
+while bx < 880:
+    seed = (seed * 1103515245 + 12345) % (2 ** 31)
+    bw = 44 + seed % 40
+    bh = 54 + (seed >> 6) % 74
+    rect(bx, 852 - bh, bx + bw, 852, (13, 18, 46), clip=INNER)
+    for wy in range(852 - bh + 12, 838, 18):
+        for wx in range(bx + 8, bx + bw - 6, 16):
+            seed = (seed * 1103515245 + 12345) % (2 ** 31)
+            if seed % 3:
+                rect(wx, wy, wx + 6, wy + 8, GOLD, clip=INNER)
+    bx += bw + 6
+
 # The operator: ink silhouette, cream keyline, teal eyes.
 # Shoulders and chest first, then the head over them.
 poly([(330, 880), (400, 742), (624, 742), (694, 880)], INK, clip=INNER)
@@ -273,7 +301,8 @@ disc(372, 556, 34, ORANGE)
 disc(652, 556, 34, ORANGE)
 disc(372, 556, 16, INK)
 disc(652, 556, 16, INK)
-# Face: brow bar, glowing eyes, grille mouth, cheek bolts.
+# Face: lit screen panel, brow bar, glowing eyes, grille, bolts.
+rrect(416, 462, 608, 688, 44, (18, 44, 66))
 rect(430, 496, 594, 512, TEAL)
 disc(466, 562, 30, CREAM)
 disc(558, 562, 30, CREAM)
@@ -352,7 +381,10 @@ for i, c in enumerate((GOLD, ORANGE, RED)):
 
 # Lettering: mission name arced inside the ring, motto along the
 # lower arc, ribbon across the base.
-arc_text("NIGHT SHIFT OPERATOR", CX, CY, 378, 6.4, CREAM, -math.pi / 2)
+arc_text("NIGHT SHIFT OPERATOR", CX, CY, 374, 7.0, CREAM, -math.pi / 2)
+# Chest name tag, the operator's call sign.
+rrect(404, 756, 486, 782, 8, CREAM)
+text("OP-03", 445, 761, 2.2, INK, tracking=1)
 poly([(212, 838), (812, 838), (772, 962), (252, 962)], RED)
 poly([(212, 838), (252, 962), (300, 962), (272, 838)], (178, 44, 66))
 poly([(812, 838), (772, 962), (724, 962), (752, 838)], (178, 44, 66))

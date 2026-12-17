@@ -1,0 +1,289 @@
+import math
+import os
+import struct
+import zlib
+
+# Night Shift Operator: a retro-futuristic mission patch, drawn with
+# nothing but the standard library so the grader image needs no extras.
+# One bold emblem that must read at sleeve-patch size: a robot operator
+# silhouetted against a striped retro sun, inside a stitched cream ring,
+# with crisp block lettering on a red ribbon. High contrast first:
+# deep navy ground, cream ring, orange/red sun, teal eyes.
+
+W = H = 1024
+NAVY = (11, 16, 38)
+INK = (16, 20, 43)
+CREAM = (244, 233, 216)
+ORANGE = (255, 122, 41)
+RED = (230, 59, 46)
+GOLD = (255, 197, 61)
+TEAL = (46, 196, 182)
+SKY = (27, 36, 79)
+
+px = bytearray(W * H * 3)
+
+
+def put(x, y, c):
+    if 0 <= x < W and 0 <= y < H:
+        i = (y * W + x) * 3
+        px[i:i + 3] = bytes(c)
+
+
+def span(y, x0, x1, c):
+    x0 = max(0, int(math.ceil(x0)))
+    x1 = min(W - 1, int(math.floor(x1)))
+    if x1 < x0 or not (0 <= y < H):
+        return
+    i = (y * W + x0) * 3
+    px[i:i + (x1 - x0 + 1) * 3] = bytes(c) * (x1 - x0 + 1)
+
+
+def disc(cx, cy, r, c, clip=None):
+    for y in range(int(cy - r), int(cy + r) + 1):
+        dy = y - cy
+        if abs(dy) > r:
+            continue
+        dx = math.sqrt(r * r - dy * dy)
+        x0, x1 = cx - dx, cx + dx
+        if clip:
+            ccx, ccy, cr = clip
+            ddy = y - ccy
+            if abs(ddy) > cr:
+                continue
+            cdx = math.sqrt(cr * cr - ddy * ddy)
+            x0, x1 = max(x0, ccx - cdx), min(x1, ccx + cdx)
+        span(y, x0, x1, c)
+
+
+def ring(cx, cy, r0, r1, c):
+    for y in range(int(cy - r1), int(cy + r1) + 1):
+        dy = y - cy
+        if abs(dy) > r1:
+            continue
+        dx1 = math.sqrt(r1 * r1 - dy * dy)
+        if abs(dy) < r0:
+            dx0 = math.sqrt(r0 * r0 - dy * dy)
+            span(y, cx - dx1, cx - dx0, c)
+            span(y, cx + dx0, cx + dx1, c)
+        else:
+            span(y, cx - dx1, cx + dx1, c)
+
+
+def rect(x0, y0, x1, y1, c, clip=None):
+    x0, x1 = round(x0), round(x1)
+    for y in range(round(y0), round(y1) + 1):
+        a, b = x0, x1
+        if clip:
+            ccx, ccy, cr = clip
+            dy = y - ccy
+            if abs(dy) > cr:
+                continue
+            dx = math.sqrt(cr * cr - dy * dy)
+            a, b = max(a, ccx - dx), min(b, ccx + dx)
+        span(y, a, b, c)
+
+
+def rrect(x0, y0, x1, y1, r, c):
+    rect(x0 + r, y0, x1 - r, y1, c)
+    rect(x0, y0 + r, x1, y1 - r, c)
+    for cx, cy in ((x0 + r, y0 + r), (x1 - r, y0 + r),
+                   (x0 + r, y1 - r), (x1 - r, y1 - r)):
+        disc(cx, cy, r, c)
+
+
+def poly(pts, c, clip=None):
+    ys = [p[1] for p in pts]
+    for y in range(int(min(ys)), int(max(ys)) + 1):
+        xs = []
+        for (ax, ay), (bx, by) in zip(pts, pts[1:] + pts[:1]):
+            if ay == by:
+                continue
+            if min(ay, by) <= y < max(ay, by):
+                xs.append(ax + (bx - ax) * (y - ay) / (by - ay))
+        xs.sort()
+        for i in range(0, len(xs) - 1, 2):
+            a, b = xs[i], xs[i + 1]
+            if clip:
+                ccx, ccy, cr = clip
+                dy = y - ccy
+                if abs(dy) > cr:
+                    a = b = -1
+                else:
+                    dx = math.sqrt(cr * cr - dy * dy)
+                    a, b = max(a, ccx - dx), min(b, ccx + dx)
+            span(y, a, b, c)
+
+
+def thick_line(ax, ay, bx, by, w, c, clip=None):
+    dx, dy = bx - ax, by - ay
+    n = math.hypot(dx, dy) or 1
+    ux, uy = -dy / n * w / 2, dx / n * w / 2
+    poly([(ax + ux, ay + uy), (bx + ux, by + uy),
+          (bx - ux, by - uy), (ax - ux, ay - uy)], c, clip)
+    disc(ax, ay, w / 2, c, clip)
+    disc(bx, by, w / 2, c, clip)
+
+
+# 5x7 block glyphs, rows top to bottom.
+FONT = {
+    "A": "01110 10001 10001 11111 10001 10001 10001",
+    "C": "01110 10001 10000 10000 10000 10001 01110",
+    "E": "11111 10000 10000 11110 10000 10000 11111",
+    "F": "11111 10000 10000 11110 10000 10000 10000",
+    "G": "01110 10001 10000 10111 10001 10001 01111",
+    "H": "10001 10001 10001 11111 10001 10001 10001",
+    "I": "01110 00100 00100 00100 00100 00100 01110",
+    "K": "10001 10010 10100 11000 10100 10010 10001",
+    "L": "10000 10000 10000 10000 10000 10000 11111",
+    "M": "10001 11011 10101 10101 10001 10001 10001",
+    "N": "10001 11001 10101 10011 10001 10001 10001",
+    "O": "01110 10001 10001 10001 10001 10001 01110",
+    "P": "11110 10001 10001 11110 10000 10000 10000",
+    "R": "11110 10001 10001 11110 10100 10010 10001",
+    "S": "01111 10000 10000 01110 00001 00001 11110",
+    "T": "11111 00100 00100 00100 00100 00100 00100",
+    "U": "10001 10001 10001 10001 10001 10001 01110",
+    "V": "10001 10001 10001 10001 10001 01010 00100",
+    "W": "10001 10001 10001 10101 10101 11011 10001",
+    "Y": "10001 10001 01010 00100 00100 00100 00100",
+    "0": "01110 10001 10011 10101 11001 10001 01110",
+    "3": "11110 00001 00001 01110 00001 00001 11110",
+    ":": "00000 00100 00100 00000 00100 00100 00000",
+    ".": "00000 00000 00000 00000 00000 00110 00110",
+    "-": "00000 00000 00000 01110 00000 00000 00000",
+    " ": "00000 00000 00000 00000 00000 00000 00000",
+}
+
+
+def text(s, cx, y, scale, c, tracking=2):
+    w = len(s) * (5 + tracking) * scale - tracking * scale
+    x = cx - w / 2
+    for ch in s:
+        rows = FONT[ch].split()
+        for ry, row in enumerate(rows):
+            for rx, bit in enumerate(row):
+                if bit == "1":
+                    rect(x + rx * scale, y + ry * scale,
+                         x + (rx + 1) * scale - 1, y + (ry + 1) * scale - 1, c)
+        x += (5 + tracking) * scale
+    return w
+
+
+def star(cx, cy, r, c):
+    poly([(cx, cy - r), (cx + r * 0.22, cy - r * 0.22), (cx + r, cy),
+          (cx + r * 0.22, cy + r * 0.22), (cx, cy + r),
+          (cx - r * 0.22, cy + r * 0.22), (cx - r, cy),
+          (cx - r * 0.22, cy - r * 0.22)], c)
+
+
+CX = CY = 512
+INNER = (CX, CY, 428)
+
+# Ground and scattered stars (deterministic LCG, same every run).
+rect(0, 0, W - 1, H - 1, NAVY)
+seed = 20261217
+for _ in range(240):
+    seed = (seed * 1103515245 + 12345) % (2 ** 31)
+    x = seed % W
+    seed = (seed * 1103515245 + 12345) % (2 ** 31)
+    y = seed % H
+    r = 1 + (seed >> 8) % 3
+    disc(x, y, r, (120, 135, 190))
+
+# Patch body: cream merrowed ring, stitched dashes, navy field.
+disc(CX, CY, 478, CREAM)
+disc(CX, CY, 462, RED)
+disc(CX, CY, 440, CREAM)
+disc(CX, CY, 428, SKY)
+for i in range(72):
+    a = i * math.tau / 72
+    x = CX + 451 * math.cos(a)
+    y = CY + 451 * math.sin(a)
+    disc(x, y, 4, INK)
+
+# Striped retro sun behind the operator, clipped to the field.
+bands = [GOLD, ORANGE, ORANGE, RED, RED, (178, 44, 66)]
+for i, c in enumerate(bands):
+    y0 = 300 + i * 62
+    rect(CX - 330, y0, CX + 330, y0 + 44, c, clip=(CX, 560, 318))
+
+# Crescent moon upper left, ringed planet upper right.
+disc(300, 268, 62, GOLD, clip=INNER)
+disc(330, 248, 54, SKY, clip=INNER)
+disc(728, 262, 34, TEAL, clip=INNER)
+for t in range(-50, 51):
+    x = 728 + t * 1.5
+    y = 262 + t * 0.42
+    disc(x, y, 5, CREAM, clip=INNER)
+star(238, 420, 20, CREAM)
+star(792, 430, 16, GOLD)
+star(700, 180, 13, CREAM)
+star(330, 168, 12, TEAL)
+
+# The operator: ink silhouette, cream keyline, teal eyes.
+# Shoulders and chest first, then the head over them.
+poly([(330, 880), (400, 742), (624, 742), (694, 880)], INK, clip=INNER)
+thick_line(400, 742, 330, 880, 10, CREAM, clip=INNER)
+thick_line(624, 742, 694, 880, 10, CREAM, clip=INNER)
+rect(478, 700, 546, 756, INK)
+rrect(372, 400, 652, 712, 88, CREAM)
+rrect(386, 414, 638, 698, 76, INK)
+# Antenna and ear pods.
+thick_line(512, 404, 512, 318, 14, CREAM)
+disc(512, 302, 26, RED)
+disc(512, 302, 12, GOLD)
+disc(372, 556, 34, ORANGE)
+disc(652, 556, 34, ORANGE)
+disc(372, 556, 16, INK)
+disc(652, 556, 16, INK)
+# Face: brow bar, glowing eyes, grille mouth, cheek bolts.
+rect(430, 496, 594, 512, TEAL)
+disc(466, 562, 30, CREAM)
+disc(558, 562, 30, CREAM)
+disc(466, 562, 17, TEAL)
+disc(558, 562, 17, TEAL)
+disc(466, 562, 7, INK)
+disc(558, 562, 7, INK)
+for i in range(5):
+    x = 466 + i * 23
+    rect(x, 626, x + 10, 664, CREAM)
+disc(424, 646, 8, GOLD)
+disc(600, 646, 8, GOLD)
+# Chest gauge and rank stripes.
+disc(512, 812, 34, CREAM, clip=INNER)
+disc(512, 812, 26, INK, clip=INNER)
+thick_line(512, 812, 530, 794, 7, TEAL, clip=INNER)
+for i, c in enumerate((GOLD, ORANGE, RED)):
+    rect(428, 786 + i * 26, 472, 800 + i * 26, c, clip=INNER)
+    rect(552, 786 + i * 26, 596, 800 + i * 26, c, clip=INNER)
+
+# Lettering: small caps over the sun, ribbon across the base.
+text("AUTONOMOUS", CX, 148, 5, CREAM, tracking=3)
+poly([(212, 838), (812, 838), (772, 962), (252, 962)], RED)
+poly([(212, 838), (252, 962), (300, 962), (272, 838)], (178, 44, 66))
+poly([(812, 838), (772, 962), (724, 962), (752, 838)], (178, 44, 66))
+text("NIGHT SHIFT", CX, 852, 7, CREAM, tracking=2)
+text("OPERATOR", CX, 916, 5, GOLD, tracking=6)
+
+
+def write_png(path):
+    raw = b"".join(b"\x00" + bytes(px[y * W * 3:(y + 1) * W * 3])
+                   for y in range(H))
+
+    def chunk(kind, data):
+        return (struct.pack(">I", len(data)) + kind + data
+                + struct.pack(">I", zlib.crc32(kind + data) & 0xFFFFFFFF))
+
+    png = (b"\x89PNG\r\n\x1a\n"
+           + chunk(b"IHDR", struct.pack(">IIBBBBB", W, H, 8, 2, 0, 0, 0))
+           + chunk(b"IDAT", zlib.compress(raw, 9))
+           + chunk(b"IEND", b""))
+    with open(path, "wb") as f:
+        f.write(png)
+    return len(png)
+
+
+out = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+os.makedirs(out, exist_ok=True)
+size = write_png(os.path.join(out, "entry.png"))
+assert 0 < size <= 1048576, size

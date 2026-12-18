@@ -272,18 +272,18 @@ disc(140, 634, 10, CREAM, clip=INNER)
 prev = None
 for i in range(33):
     t = 1.9 + i / 32 * 3.6
-    x = 268 + 46 * math.cos(t)
-    y = 306 + 46 * math.sin(t)
+    x = 222 + 34 * math.cos(t)
+    y = 452 + 34 * math.sin(t)
     if prev:
         thick_line(prev[0], prev[1], x, y, 24, GOLD, clip=INNER)
     prev = (x, y)
 # Three gold service stars under the arc lettering, left and right.
 for sx in (196, 828):
     star(sx, 512, 15, GOLD)
-disc(728, 262, 34, TEAL, clip=INNER)
-for t in range(-50, 51):
-    x = 728 + t * 1.5
-    y = 262 + t * 0.42
+disc(818, 562, 22, TEAL, clip=INNER)
+for t in range(-34, 35):
+    x = 818 + t * 1.25
+    y = 562 + t * 0.34
     disc(x, y, 5, CREAM, clip=INNER)
 star(238, 420, 20, CREAM)
 star(792, 430, 16, GOLD)
@@ -325,14 +325,14 @@ disc(652, 556, 16, INK)
 # Face: lit screen panel, brow bar, glowing eyes, grille, bolts.
 rrect(416, 462, 608, 688, 44, (18, 44, 66))
 rect(430, 496, 594, 512, TEAL)
-disc(462, 560, 35, CREAM)
-disc(562, 560, 35, CREAM)
-disc(462, 560, 20, TEAL)
-disc(562, 560, 20, TEAL)
-disc(462, 560, 8, INK)
-disc(562, 560, 8, INK)
-disc(455, 552, 5, CREAM)
-disc(555, 552, 5, CREAM)
+disc(460, 558, 43, CREAM)
+disc(564, 558, 43, CREAM)
+disc(460, 558, 26, TEAL)
+disc(564, 558, 26, TEAL)
+disc(460, 558, 11, INK)
+disc(564, 558, 11, INK)
+disc(450, 546, 7, CREAM)
+disc(554, 546, 7, CREAM)
 for i in range(5):
     x = 466 + i * 23
     rect(x, 626, x + 10, 664, CREAM)
@@ -414,7 +414,7 @@ for i, c in enumerate((GOLD, ORANGE, RED)):
 
 # Lettering: mission name arced inside the ring, motto along the
 # lower arc, ribbon across the base.
-arc_text("NIGHT SHIFT OPERATOR", CX, CY, 374, 7.0, CREAM, -math.pi / 2)
+arc_text("NIGHT SHIFT OPERATOR", CX, CY, 368, 8.0, CREAM, -math.pi / 2)
 # Chest name tag, the operator's call sign.
 rrect(404, 756, 486, 782, 8, CREAM)
 text("OP-03", 445, 761, 2.2, INK, tracking=1)

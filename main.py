@@ -268,25 +268,26 @@ for i in range(81):
 disc(884, 486, 13, GOLD, clip=INNER)
 disc(140, 634, 10, CREAM, clip=INNER)
 
-# Crescent moon upper left, ringed planet upper right.
+# Crescent moon upper left, ringed planet upper right. Both sit
+# low and outboard, clear of the arc lettering's end letters.
 prev = None
 for i in range(33):
     t = 1.9 + i / 32 * 3.6
-    x = 222 + 34 * math.cos(t)
-    y = 452 + 34 * math.sin(t)
+    x = 198 + 30 * math.cos(t)
+    y = 472 + 30 * math.sin(t)
     if prev:
-        thick_line(prev[0], prev[1], x, y, 24, GOLD, clip=INNER)
+        thick_line(prev[0], prev[1], x, y, 22, GOLD, clip=INNER)
     prev = (x, y)
 # Three gold service stars under the arc lettering, left and right.
 for sx in (196, 828):
     star(sx, 512, 15, GOLD)
-disc(818, 562, 22, TEAL, clip=INNER)
-for t in range(-34, 35):
-    x = 818 + t * 1.25
-    y = 562 + t * 0.34
+disc(832, 578, 20, TEAL, clip=INNER)
+for t in range(-30, 31):
+    x = 832 + t * 1.25
+    y = 578 + t * 0.34
     disc(x, y, 5, CREAM, clip=INNER)
-star(238, 420, 20, CREAM)
-star(792, 430, 16, GOLD)
+star(268, 452, 18, CREAM)
+star(756, 452, 15, GOLD)
 star(700, 180, 13, CREAM)
 star(330, 168, 12, TEAL)
 
@@ -404,20 +405,26 @@ thick_line(216, 592, 216, 562, 8, CREAM)
 thick_line(216, 592, 242, 592, 8, RED)
 disc(216, 592, 7, GOLD)
 
-# Chest gauge and rank stripes.
-disc(512, 812, 34, CREAM, clip=INNER)
-disc(512, 812, 26, INK, clip=INNER)
-thick_line(512, 812, 530, 794, 7, TEAL, clip=INNER)
+# Chest gauge and rank stripes, lifted clear of the ribbon so
+# nothing is sliced by it.
+disc(512, 798, 30, CREAM, clip=INNER)
+disc(512, 798, 22, INK, clip=INNER)
+thick_line(512, 798, 528, 782, 7, TEAL, clip=INNER)
+disc(512, 798, 5, GOLD, clip=INNER)
 for i, c in enumerate((GOLD, ORANGE, RED)):
-    rect(428, 786 + i * 26, 472, 800 + i * 26, c, clip=INNER)
-    rect(552, 786 + i * 26, 596, 800 + i * 26, c, clip=INNER)
+    rect(428, 766 + i * 24, 472, 778 + i * 24, c, clip=INNER)
+    rect(552, 766 + i * 24, 596, 778 + i * 24, c, clip=INNER)
+# Status lights under the gauge: the console is alive at 03:00.
+for i, c in enumerate((TEAL, GOLD, RED)):
+    disc(488 + i * 24, 828, 6, c, clip=INNER)
 
-# Lettering: mission name arced inside the ring, motto along the
-# lower arc, ribbon across the base.
-arc_text("NIGHT SHIFT OPERATOR", CX, CY, 368, 8.0, CREAM, -math.pi / 2)
+# Lettering: mission name arced inside the ring on a tighter
+# arc than before, whose end letters stay high and clear of
+# the moon, the planet, and the stitched ring.
+arc_text("NIGHT SHIFT OPERATOR", CX, CY, 372, 7.2, CREAM, -math.pi / 2)
 # Chest name tag, the operator's call sign.
-rrect(404, 756, 486, 782, 8, CREAM)
-text("OP-03", 445, 761, 2.2, INK, tracking=1)
+rrect(404, 748, 486, 774, 8, CREAM)
+text("OP-03", 445, 753, 2.2, INK, tracking=1)
 poly([(212, 838), (812, 838), (772, 962), (252, 962)], RED)
 poly([(212, 838), (252, 962), (300, 962), (272, 838)], (178, 44, 66))
 poly([(812, 838), (772, 962), (724, 962), (752, 838)], (178, 44, 66))

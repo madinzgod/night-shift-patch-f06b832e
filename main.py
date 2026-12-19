@@ -332,8 +332,10 @@ disc(460, 558, 26, TEAL)
 disc(564, 558, 26, TEAL)
 disc(460, 558, 11, INK)
 disc(564, 558, 11, INK)
-disc(450, 546, 7, CREAM)
-disc(554, 546, 7, CREAM)
+disc(450, 546, 8, CREAM)
+disc(554, 546, 8, CREAM)
+star(468, 572, 7, CREAM)
+star(572, 572, 7, CREAM)
 for i in range(5):
     x = 466 + i * 23
     rect(x, 626, x + 10, 664, CREAM)
@@ -414,9 +416,10 @@ disc(512, 798, 5, GOLD, clip=INNER)
 for i, c in enumerate((GOLD, ORANGE, RED)):
     rect(428, 766 + i * 24, 472, 778 + i * 24, c, clip=INNER)
     rect(552, 766 + i * 24, 596, 778 + i * 24, c, clip=INNER)
-# Status lights under the gauge: the console is alive at 03:00.
+# Status lights under the gauge, clear of the ribbon: the
+# console is alive at 03:00.
 for i, c in enumerate((TEAL, GOLD, RED)):
-    disc(488 + i * 24, 828, 6, c, clip=INNER)
+    disc(488 + i * 24, 824, 6, c, clip=INNER)
 
 # Lettering: mission name arced inside the ring on a tighter
 # arc than before, whose end letters stay high and clear of
